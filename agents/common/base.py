@@ -4,6 +4,12 @@ import os
 from loguru import logger
 from .model_manager import ModelManager, ModelType
 
+def resolve_model_type(name: str) -> ModelType:
+    try:
+        return ModelType[name]
+    except KeyError:
+        return ModelType(name)
+
 class AgentBase:
     """Base class for all agents in the system."""
     
@@ -14,9 +20,9 @@ class AgentBase:
         Args:
             config_path: Path to the configuration file. If None, uses default config.
         """
+        self.logger = logger.bind(agent=self.__class__.__name__)
         self.config = self._load_config(config_path)
         self.model_manager = self._initialize_model_manager()
-        self.logger = logger.bind(agent=self.__class__.__name__)
         
     def _load_config(self, config_path: Optional[str]) -> Dict[str, Any]:
         """Load configuration from YAML file."""
@@ -37,7 +43,7 @@ class AgentBase:
             
     def _initialize_model_manager(self) -> ModelManager:
         """Initialize the model manager based on configuration."""
-        model_type = ModelType[self.config['model_config']['default_model']]
+        model_type = resolve_model_type(self.config['model_config']['default_model'])
         api_key = os.getenv("OPENAI_API_KEY")
         return ModelManager(model_type, api_key)
         

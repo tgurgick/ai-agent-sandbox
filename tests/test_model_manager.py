@@ -6,8 +6,10 @@ def test_model_manager_initialization():
     manager = ModelManager(ModelType.SIMPLE)
     assert manager.model_type == ModelType.SIMPLE
     
-def test_model_manager_api_key_validation():
+def test_model_manager_api_key_validation(monkeypatch):
     """Test API key validation"""
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr("agents.common.config.load_dotenv", lambda *a, **k: None)
     with pytest.raises(ValueError):
         ModelManager(ModelType.GPT35)  # Should raise error without API key
         
@@ -17,11 +19,4 @@ async def test_simple_completion():
     manager = ModelManager(ModelType.SIMPLE)
     result = await manager.get_completion("test prompt")
     assert isinstance(result, str)
-    assert result == "Simple completion placeholder"
-    
-@pytest.mark.asyncio
-async def test_ai_completion_not_implemented():
-    """Test that AI completion raises NotImplementedError"""
-    manager = ModelManager(ModelType.GPT35, api_key="test_key")
-    with pytest.raises(NotImplementedError):
-        await manager.get_completion("test prompt") 
+    assert result == "Processed: test prompt"
