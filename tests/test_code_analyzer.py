@@ -10,7 +10,7 @@ from agents.common.model_manager import ModelType
 @pytest.fixture
 def mock_model_manager():
     manager = MagicMock()
-    manager.model_type = ModelType.OPENAI
+    manager.model_type = ModelType.GPT35
     manager.get_completion = AsyncMock()
     return manager
 
@@ -63,7 +63,7 @@ def mock_ai_response():
     })
 
 @pytest.mark.asyncio
-async def test_analyze_file(temp_file):
+async def test_analyze_file_pattern_only(temp_file):
     """Test analyzing a single file."""
     analyzer = CodeAnalyzer()
     results = await analyzer.analyze_file(temp_file)
@@ -77,7 +77,7 @@ async def test_analyze_file(temp_file):
     os.unlink(temp_file)
 
 @pytest.mark.asyncio
-async def test_analyze_directory(temp_dir):
+async def test_analyze_directory_pattern_only(temp_dir):
     """Test analyzing a directory."""
     analyzer = CodeAnalyzer()
     results = await analyzer.analyze_directory(temp_dir)

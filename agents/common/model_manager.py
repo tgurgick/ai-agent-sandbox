@@ -61,7 +61,7 @@ class ModelManager:
                 logger.warning("API key should be rotated due to age")
                 
             # Implement rate limiting
-            self._check_rate_limit()
+            await self._check_rate_limit()
             
             # Update key usage
             self._key_manager.update_key_usage(self.api_key)
@@ -78,7 +78,7 @@ class ModelManager:
             logger.error(f"Error getting completion: {e}")
             raise
             
-    def _check_rate_limit(self):
+    async def _check_rate_limit(self):
         """Check and enforce rate limiting."""
         current_time = time.time()
         time_since_last = current_time - self._last_request_time
@@ -86,7 +86,7 @@ class ModelManager:
         
         if time_since_last < min_interval:
             sleep_time = min_interval - time_since_last
-            time.sleep(sleep_time)
+            await asyncio.sleep(sleep_time)
             
         self._last_request_time = time.time()
         

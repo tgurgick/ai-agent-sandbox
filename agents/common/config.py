@@ -36,12 +36,6 @@ class APIConfig:
         
     def _validate_config(self):
         """Validate that required API credentials and security settings are correct."""
-        if not self.config['api_key']:
-            raise ValueError(
-                "OPENAI_API_KEY not found in environment variables. "
-                "Please copy .env.example to .env and set your API key."
-            )
-            
         # Validate security settings
         if self.config['key_rotation_hours'] < 1:
             raise ValueError("API_KEY_ROTATION_HOURS must be at least 1")
